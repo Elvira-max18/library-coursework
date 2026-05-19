@@ -24,13 +24,13 @@
 
 ## 🛠 Технологический стек
 
-  Категория              Технологии 
-
-Язык программирования:   Python 3
-Веб-фреймворк:           Flask
-ORM:                     SQLAlchemy
-База данных:             MySQL
-Фронтенд:                HTML5, CSS3, JavaScript, Bootstrap 5
-Авторизация:             Flask-Login, bcrypt
-Валидация форм:          Flask-WTF
-Шаблонизация:            Jinja2
+| Категория | Технологии |
+|-----------|------------|
+| Язык программирования | Python 3 |
+| Веб-фреймворк | Flask |
+| ORM | SQLAlchemy |
+| База данных | MySQL |
+| Фронтенд | HTML5, CSS3, JavaScript, Bootstrap 5 |
+| Авторизация | Flask-Login, bcrypt |
+| Валидация форм | Flask-WTF |
+| Шаблонизация | Jinja2 |
