@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body { background: linear-gradient(to right, #fdf0f5, #f7e0e8); display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .reg-container { width: 400px; padding: 30px; background: white; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .btn-submit { background-color: #ff85a2; color: white; width: 100%; border-radius: 10px; border: none; padding: 10px; }
+    </style>
+</head>
+<body>
+<div class="reg-container">
+    <h3 class="text-center" style="color: #e63977;">🌸 Регистрация</h3>
+    <form action="{{ url_for('register') }}" method="post">
+        <input type="text" name="username" class="form-control mb-3" placeholder="Логин" required>
+        <input type="email" name="email" class="form-control mb-3" placeholder="Email" required>
+        <input type="password" name="password" class="form-control mb-3" placeholder="Пароль" required>
+        <button type="submit" class="btn-submit">Зарегистрироваться</button>
+    </form>
+    <div class="text-center mt-3"><a href="{{ url_for('login') }}" style="color:#e63977;">Уже есть аккаунт? Войти</a></div>
+</div>
+</body>
+</html>
+
+

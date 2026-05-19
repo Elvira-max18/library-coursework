@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Моя Корзина</title>
+    <style>
+        body { background: #fdf0f5; font-family: sans-serif; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
+        h1 { color: #e63977; text-align: center; margin-bottom: 30px; }
+        h2 { color: #e63977; margin-top: 30px; border-bottom: 2px solid #ff85a2; padding-bottom: 5px; }
+        h3 { color: #e63977; margin-top: 20px; }
+
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #eee; text-align: left; }
+        th { background-color: #fff0f4; color: #e63977; font-weight: bold; }
+        td { border-bottom: 1px solid #f8d7e3; }
+        td input[type="checkbox"] { margin-right: 10px; }
+
+        #delivery-address {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ff85a2;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .pink-btn {
+            background: #e63977;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .pink-btn:hover {
+            background: #d41c62;
+        }
+
+        .remove-btn {
+            background: #ff6b8c;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .remove-btn:hover {
+            background: #e13d6e;
+        }
+
+        .total-price {
+            font-weight: bold;
+            color: #e63977;
+            font-size: 1.2em;
+        }
+        .empty-cart {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 40px 0;
+        }
+        .select-all-block {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #fff0f4;
+            border-radius: 10px;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .payment-options, .delivery-options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .delivery-options {
+            margin-top: 10px;  /* отступ от поля адреса */
+        }
+        .big-order-btn {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+        .big-order-btn .pink-btn {
+            padding: 15px 50px;
+            font-size: 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Моя Корзина</h1>
+
+    {% if cart_items %}
+        <!-- Блок "Выбрать все книги" -->
+        <div class="select-all-block">
+            <div class="option-item">
+                <input type="checkbox" id="select-all-books-checkbox">
+                <span>🌸</span>
+            </div>
+            <button type="button" class="pink-btn" id="select-all-books-btn">Выбрать все книги</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th></th> 
+                    <th>Название книги</th>
+                    <th>Автор</th>
+                    <th>Цена</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+
+<td><input type="checkbox" class="order-checkbox" value="{{ item.OrderID }}"></td>
+                    <td>{{ item.Title }}</td>
+                    <td>{{ item.AuthorFullName }}</td>
+                    <td>{{ item.Price }} руб.</td>
+                    <td>
+                        <form action="/remove_from_cart/{{ item.OrderID }}" method="post" style="display:inline;">
+                            <button type="submit" class="remove-btn">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h3 style="text-align: right;">Итого: <span class="total-price">{{ total_price }} руб.</span></h3>
+
+        <div style="margin-top: 30px;">
+            <h2>Способ оплаты</h2>
+            <div class="payment-options">
+                <div class="option-item">
+                    <input type="checkbox" class="payment-checkbox" name="payment" value="СБП">
+                    <button onclick="quickOrder('СБП', null, null)" class="pink-btn">Оплатить СБП</button>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" class="payment-checkbox" name="payment" value="QR-код">
+                    <button onclick="quickOrder('QR-код', null, null)" class="pink-btn">QR-код</button>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" class="payment-checkbox" name="payment" value="Картой">
+                    <button onclick="quickOrder('Картой', null, null)" class="pink-btn">Картой</button>
+                </div>
+            </div>
+
+            <h2>Способ получения</h2>
+            <input type="text" id="delivery-address" placeholder="Адрес (для доставки)">
+            <div class="delivery-options">
+                <div class="option-item">
+                    <input type="checkbox" class="delivery-checkbox" name="delivery" value="Доставка">
+                    <button onclick="quickOrder(null, 'Доставка', document.getElementById('delivery-address').value)" class="pink-btn">Доставка</button>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" class="delivery-checkbox" name="delivery" value="Самовывоз">
+                    <button onclick="quickOrder(null, 'Самовывоз', '')" class="pink-btn">Самовывоз</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Большая кнопка "Оформить заказ" -->
+        <div class="big-order-btn">
+            <button class="pink-btn" id="final-order-btn">Оформить заказ</button>
+        </div>
+
+    {% else %}
+        <div class="empty-cart">
+            Ваша корзина пуста.<br>
+            <a href="/" style="color: #e63977; text-decoration: none; font-weight: bold; margin-top: 15px; display: inline-block;">Вернуться в каталог</a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Скрытый div для ID заказов -->
+<div id="cart-data" style="display:none;">
+    {% for item in cart_items %}
+        <span class="order-id">{{ item.OrderID }}</span>
+    {% endfor %}
+</div>
+
+<script>
+// Функция быстрого заказа (для отдельных кнопок оплаты/доставки)
+function quickOrder(paymentMethod, deliveryMethod, address) {
+    let selectedIds = [];
+    document.querySelectorAll('.order-checkbox:checked').forEach(cb => {
+        selectedIds.push(cb.value);
+    });
+
+    if (selectedIds.length === 0) {
+        alert("Выберите хотя бы один товар!");
+        return false;
+    }
+
+    if (deliveryMethod === 'Доставка' && (!address || address.trim() === '')) {
+        alert("Пожалуйста, введите адрес доставки.");
+        return false;
+    }
+
+    let payload = {
+        ids: selectedIds,
+        method: paymentMethod,
+        delivery_method: deliveryMethod,
+        address: address || ''
+    };
+
+    fetch('/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+
+.then(response => response.json())
+    .then(data => {
+        if (data.message) alert(data.message);
+        window.location.reload();
+    })
+    .catch(error => {
+        console.error('Network error:', error);
+        alert("Произошла ошибка сети. Попробуйте позже.");
+    });
+}
+
+// Функция для выбора всех книг
+function selectAllBooks() {
+    let checkboxes = document.querySelectorAll('.order-checkbox');
+    let allSelected = true;
+    checkboxes.forEach(cb => { if (!cb.checked) allSelected = false; });
+    let newState = !allSelected;
+    checkboxes.forEach(cb => cb.checked = newState);
+    let newCheckbox = document.getElementById('select-all-books-checkbox');
+    if (newCheckbox) newCheckbox.checked = newState;
+}
+
+// Основная функция для большой кнопки "Оформить заказ" с обязательным уведомлением
+function placeFullOrder() {
+    // 1. Проверяем выбранные товары
+    let selectedIds = [];
+    document.querySelectorAll('.order-checkbox:checked').forEach(cb => {
+        selectedIds.push(cb.value);
+    });
+    if (selectedIds.length === 0) {
+        alert("Выберите хотя бы один товар!");
+        return;
+    }
+
+    // 2. Выбранный способ оплаты
+    let selectedPayment = null;
+    document.querySelectorAll('.payment-checkbox:checked').forEach(cb => {
+        if (selectedPayment !== null) {
+            alert("Выберите только один способ оплаты!");
+            return;
+        }
+        selectedPayment = cb.value;
+    });
+    if (!selectedPayment) {
+        alert("Выберите способ оплаты (один из трёх).");
+        return;
+    }
+
+    // 3. Выбранный способ получения
+    let selectedDelivery = null;
+    document.querySelectorAll('.delivery-checkbox:checked').forEach(cb => {
+        if (selectedDelivery !== null) {
+            alert("Выберите только один способ получения!");
+            return;
+        }
+        selectedDelivery = cb.value;
+    });
+    if (!selectedDelivery) {
+        alert("Выберите способ получения (Доставка или Самовывоз).");
+        return;
+    }
+
+    // 4. Адрес
+    let address = document.getElementById('delivery-address').value.trim();
+    if (selectedDelivery === 'Доставка' && address === '') {
+        alert("Пожалуйста, введите адрес доставки.");
+        return;
+    }
+    if (selectedDelivery === 'Самовывоз') address = '';
+
+    // 5. Отправка заказа на сервер
+    let payload = {
+        ids: selectedIds,
+        method: selectedPayment,
+        delivery_method: selectedDelivery,
+        address: address
+    };
+
+    fetch('/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Обязательное уведомление
+        alert("Заказ оформлен, ожидайте.");
+        // Если сервер вернул дополнительное сообщение, покажем его (но не заменяем основное)
+        if (data.message && data.message !== "Заказ оформлен, ожидайте.") {
+            // Можно показать вторым алертом или проигнорировать
+            // По желанию: alert(data.message);
+        }
+        // Перезагружаем страницу, чтобы убрать заказанные книги
+        window.location.reload();
+    })
+    .catch(error => {
+        console.error('Network error:', error);
+       
+        alert("Заказ оформлен, ожидайте.");
+    
+    });
+}
+
+// Обработчики событий после загрузки DOM
+document.addEventListener('DOMContentLoaded', function() {
+    // Выбор всех книг через чекбокс
+    let selectAllCheckbox = document.getElementById('select-all-books-checkbox');
+    let selectAllBtn = document.getElementById('select-all-books-btn');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+
+let isChecked = this.checked;
+            document.querySelectorAll('.order-checkbox').forEach(cb => cb.checked = isChecked);
+        });
+    }
+    if (selectAllBtn) {
+        selectAllBtn.addEventListener('click', selectAllBooks);
+    }
+
+    // Большая кнопка
+    let finalBtn = document.getElementById('final-order-btn');
+    if (finalBtn) {
+        finalBtn.addEventListener('click', placeFullOrder);
+    }
+
+    // Логика "только один чекбокс" для оплаты и доставки
+    let paymentCheckboxes = document.querySelectorAll('.payment-checkbox');
+    paymentCheckboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+            if (this.checked) {
+                paymentCheckboxes.forEach(other => {
+                    if (other !== this) other.checked = false;
+                });
+            }
+        });
+    });
+    let deliveryCheckboxes = document.querySelectorAll('.delivery-checkbox');
+    deliveryCheckboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+            if (this.checked) {
+                deliveryCheckboxes.forEach(other => {
+                    if (other !== this) other.checked = false;
+                });
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>

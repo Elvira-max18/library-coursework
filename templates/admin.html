@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель Администратора</title>
+    <style>
+        body { background: #fdf0f5; font-family: sans-serif; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
+        h1 { color: #e63977; text-align: center; margin-bottom: 30px; }
+        h3 { color: #e63977; margin-top: 30px; border-bottom: 2px solid #ff85a2; padding-bottom: 5px; }
+        
+        /* Стили для формы добавления */
+        .add-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #fff0f4;
+            border-radius: 10px;
+        }
+        .add-form input, .add-form select { 
+            flex: 1 1 180px; /* Гибкое распределение */
+            padding: 10px; 
+            border: 1px solid #ff85a2; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+        }
+        .add-form button { 
+            flex-shrink: 0; /* Не сжимать кнопку */
+            padding: 10px 25px; 
+            background: #e63977; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: background-color 0.3s ease; 
+        }
+        .add-form button:hover { background: #d41c62; }
+
+        /* Стили для таблицы книг */
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #eee; text-align: left; }
+        th { background-color: #fff0f4; color: #e63977; font-weight: bold; }
+        td { border-bottom: 1px solid #f8d7e3; }
+        td input, td select { width: 95%; padding: 8px; margin: 0; border: 1px solid #ffccdd; border-radius: 5px; box-sizing: border-box; }
+        td select { background-color: white; }
+
+        .actions { display: flex; gap: 5px; justify-content: center; }
+        .edit-btn, .delete-btn { 
+            padding: 8px 15px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: background-color 0.3s ease; 
+        }
+        .edit-btn { background: #e63977; color: white; }
+        .edit-btn:hover { background: #d41c62; }
+        .delete-btn { background: #ff6b8c; color: white; }
+        .delete-btn:hover { background: #e13d6e; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Панель Администратора</h1>
+    <a href="/logout" style="color: #e63977; text-decoration: none; font-weight: bold;">Выйти</a>
+
+    <h3>Добавить новую книгу</h3>
+    <form action="/add_book" method="post" class="add-form">
+        <input type="text" name="title" placeholder="Название" required>
+        <input type="number" name="price" placeholder="Цена" required step="0.01">
+        <select name="author_id">
+            <option value="">-- Автор --</option>
+            {% for author in authors %}
+            <option value="{{ author.AuthorID }}">{{ author.AuthorName }}</option>
+            {% endfor %}
+        </select>
+        <select name="genre_id">
+            <option value="">-- Жанр --</option>
+            {% for genre in genres %}
+            <option value="{{ genre.GenreID }}">{{ genre.GenreName }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" name="publish_year" placeholder="Год">
+        <button type="submit" class="btn">Добавить</button>
+    </form>
+
+    <h3>Список всех книг</h3>
+        <table>
+        <tr>
+            <th>Название</th><th>Цена</th><th>Автор</th><th>Жанр</th><th>Год</th><th>Действия</th>
+        </tr>
+        {% for book in books %}
+        <tr>
+            <!-- Форма редактирования -->
+            <form action="/edit_book/{{ book.BookID }}" method="post">
+                <td><input type="text" name="title" value="{{ book.Title }}"></td>
+                <td><input type="number" name="price" value="{{ book.Price }}" step="0.01"></td>
+                <td>
+                    <select name="author_id">
+                        <option value="{{ book.AuthorID or '' }}">{{ book.AuthorFullName or '--' }}</option>
+                        {% for author in authors %}
+                        <option value="{{ author.AuthorID }}">{{ author.AuthorName }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td>
+                    <select name="genre_id">
+                        <option value="{{ book.GenreID or '' }}">{{ book.GenreName or '--' }}</option>
+                        {% for genre in genres %}
+                        <option value="{{ genre.GenreID }}">{{ genre.GenreName }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td><input type="number" name="publish_year" value="{{ book.PublishYear }}"></td>
+                <td>
+                    <button type="submit" class="edit-btn">Изменить</button>
+                </td>
+            </form>
+            <!-- ОТДЕЛЬНАЯ форма для удаления (вне формы редактирования) -->
+            <td>
+                <form action="/delete_book/{{ book.BookID }}" method="post">
+                    <button type="submit" class="delete-btn">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+</body>
+</html>
